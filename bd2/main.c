@@ -1,66 +1,102 @@
-
 #include <stdio.h>
+#include <string.h>
 
-void ShowTitle() {
-    printf("7 honogiin tsag agaariin tailan\n");
+#define MAX 366
+#define FILE_NAME "data/weather.txt"
+
+typedef struct {
+    char date[11];
+    float temp;
+} Weather;
+
+int readLine(char s[], int size);
+float readNumber(char prompt[], float min, float max);
+int validDate(char date[]);
+void addWeather(Weather a[], int *n);
+void printWeather(Weather w);
+void showAll(Weather a[], int n);
+
+int main(void) {
+    Weather a[MAX];
+    int n = 0, choice;
+    float x;
+    do {
+        printf("\n--- WEATHER DIARY ---\n");
+        printf("1. Add record\n2. Show records\n0. Exit\n");
+        x = readNumber("Choice: ", 0, 2);
+        if (x == -999) choice = 0;
+        else if (x != (int)x) choice = -1;
+        else choice = (int)x;
+        switch (choice) {
+            case 1: addWeather(a, &n); break;
+            case 2: showAll(a, n); break;
+            case 0: puts("Goodbye!"); break;
+            default: puts("Invalid choice.");
+        }
+    } while (choice != 0);
+    return 0;
 }
 
-int main() {
-    int day, coldestDay;
-    float temp, fahrenheit, minTemp;
-
-    ShowTitle();
-
-    printf("%-5s | %8s | %10s | %-12s | %-25s\n",
-           "Day", "Celsius", "Fahrenheit", "Category", "Advice");
-
-    for (day = 1; day <= 7; day++) {
-
-        do {
-            printf("Day %d temperature: ", day);
-            scanf("%f", &temp);
-
-            if (temp < -60 || temp > 50) {
-                printf("Buruu temperature. Dahin oruulna uu.\n");
-            }
-
-        } while (temp < -60 || temp > 50);
-
-        if (day == 1) {
-            minTemp = temp;
-            coldestDay = day;
-        }
-        else if (temp < minTemp) {
-            minTemp = temp;
-            coldestDay = day;
-        }
-
-        fahrenheit = temp * 9 / 5 + 32;
-
-        if (temp >= 0) {
-            printf("%-5d | %8.1f | %10.1f | %-12s | %-25s\n",
-                   day, temp, fahrenheit, "Dulaahan", "Nimgen tsamts");
-        }
-        else if (temp >= -10 && temp < 0) {
-            printf("%-5d | %8.1f | %10.1f | %-12s | %-25s\n",
-                   day, temp, fahrenheit, "Seruuhen", "Dulaan tsamts");
-        }
-        else if (temp >= -20) {
-            printf("%-5d | %8.1f | %10.1f | %-12s | %-25s\n",
-                   day, temp, fahrenheit, "Huiten", "Hurem");
-        }
-        else if (temp >= -30) {
-            printf("%-5d | %8.1f | %10.1f | %-12s | %-25s\n",
-                   day, temp, fahrenheit, "Mash huiten", "Zuzaan kurtik");
-        }
-        else {
-            printf("%-5d | %8.1f | %10.1f | %-12s | %-25s\n",
-                   day, temp, fahrenheit, "Tes huiten", "Gerees garahgui baih");
+int readLine(char s[], int size) {
+    int c;
+    if (fgets(s, size, stdin) == NULL) return 0;
+    if (strchr(s, '\n') == NULL) {
+        c = getchar();
+        if (c != '\n' && c != EOF) {
+            while (c != '\n' && c != EOF) c = getchar();
+            return -1;
         }
     }
+    s[strcspn(s, "\r\n")] = '\0';
+    return 1;
+}
 
-    printf("\nHamgiin huiten temperature: %.1f C\n", minTemp);
-    printf("Hamgiin huiten udur: %d\n", coldestDay);
+float readNumber(char prompt[], float min, float max) {
+    char line[100], extra;
+    float x;
+    int r;
+    while (1) {
+        printf("%s", prompt);
+        r = readLine(line, sizeof(line));
+        if (r == 0) return -999;
+        if (r == 1 && sscanf(line, "%f %c", &x, &extra) == 1 &&
+            x >= min && x <= max) return x;
+        printf("Invalid number. Try again.\n");
+    }
+}
 
-    return 0;
+int validDate(char date[]) {
+    return strlen(date) == 10 && date[4] == '-' && date[7] == '-';
+}
+
+void addWeather(Weather a[], int *n) {
+    Weather w;
+    char date[100];
+    int r;
+    if (*n == MAX) { puts("Diary is full."); return; }
+    printf("Date (YYYY-MM-DD): ");
+    r = readLine(date, sizeof(date));
+    if (r != 1 || !validDate(date)) { puts("Invalid date."); return; }
+    strcpy(w.date, date);
+    w.temp = readNumber("Temperature (C): ", -60, 50);
+    if (w.temp == -999) return;
+    a[*n] = w;
+    (*n)++;
+    puts("Record added.");
+}
+
+void printWeather(Weather w) {
+    char *category, *advice;
+    if (w.temp >= 0) { category = "Warm"; advice = "Light shirt"; }
+    else if (w.temp >= -10) { category = "Cool"; advice = "Warm shirt"; }
+    else if (w.temp >= -20) { category = "Cold"; advice = "Jacket"; }
+    else if (w.temp >= -30) { category = "Very cold"; advice = "Thick winter coat"; }
+    else { category = "Extreme cold"; advice = "Avoid going outside if possible"; }
+    printf("%s | %.2f C | %.2f F | %s | %s\n",
+           w.date, w.temp, w.temp * 9.0 / 5 + 32, category, advice);
+}
+
+void showAll(Weather a[], int n) {
+    if (n == 0) { puts("No records."); return; }
+    for (int i = 0; i < n; i++) printWeather(a[i]);
 }
