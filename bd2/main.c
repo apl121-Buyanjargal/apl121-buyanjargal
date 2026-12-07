@@ -7,6 +7,8 @@
 typedef struct {
     char date[11];
     float temp;
+    float wind;
+    char note[100];
 } Weather;
 
 int readLine(char s[], int size);
@@ -80,6 +82,13 @@ void addWeather(Weather a[], int *n) {
     strcpy(w.date, date);
     w.temp = readNumber("Temperature (C): ", -60, 50);
     if (w.temp == -999) return;
+    w.wind = readNumber("Wind (m/s): ", 0, 100);
+    if (w.wind == -999) return;
+    printf("Note: ");
+    r = readLine(w.note, sizeof(w.note));
+    if (r != 1 || strlen(w.note) == 0 || strchr(w.note, '|')) {
+        puts("Invalid note. Record was not added."); return;
+    }
     a[*n] = w;
     (*n)++;
     puts("Record added.");
@@ -92,8 +101,8 @@ void printWeather(Weather w) {
     else if (w.temp >= -20) { category = "Cold"; advice = "Jacket"; }
     else if (w.temp >= -30) { category = "Very cold"; advice = "Thick winter coat"; }
     else { category = "Extreme cold"; advice = "Avoid going outside if possible"; }
-    printf("%s | %.2f C | %.2f F | %s | %s\n",
-           w.date, w.temp, w.temp * 9.0 / 5 + 32, category, advice);
+    printf("%s | %.2f C | %.2f F | %.2f m/s | %s | %s | %s\n",
+           w.date, w.temp, w.temp * 9.0 / 5 + 32, w.wind, category, advice, w.note);
 }
 
 void showAll(Weather a[], int n) {
