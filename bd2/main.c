@@ -17,6 +17,8 @@ int validDate(char date[]);
 void addWeather(Weather a[], int *n);
 void printWeather(Weather w);
 void showAll(Weather a[], int n);
+int findDate(Weather a[], int n, char date[]);
+void searchWeather(Weather a[], int n);
 
 int main(void) {
     Weather a[MAX];
@@ -24,14 +26,15 @@ int main(void) {
     float x;
     do {
         printf("\n--- WEATHER DIARY ---\n");
-        printf("1. Add record\n2. Show records\n0. Exit\n");
-        x = readNumber("Choice: ", 0, 2);
+        printf("1. Add record\n2. Show records\n3. Search by date\n0. Exit\n");
+        x = readNumber("Choice: ", 0, 3);
         if (x == -999) choice = 0;
         else if (x != (int)x) choice = -1;
         else choice = (int)x;
         switch (choice) {
             case 1: addWeather(a, &n); break;
             case 2: showAll(a, n); break;
+            case 3: searchWeather(a, n); break;
             case 0: puts("Goodbye!"); break;
             default: puts("Invalid choice.");
         }
@@ -114,4 +117,22 @@ void showAll(Weather a[], int n) {
         if (a[i].temp < a[coldest].temp) coldest = i;
     }
     printf("Coldest: %s (%.2f C)\n", a[coldest].date, a[coldest].temp);
+}
+
+int findDate(Weather a[], int n, char date[]) {
+    for (int i = 0; i < n; i++) {
+        if (strcmp(a[i].date, date) == 0) return i;
+    }
+    return -1;
+}
+
+void searchWeather(Weather a[], int n) {
+    char date[100];
+    printf("Search date: ");
+    if (readLine(date, sizeof(date)) != 1 || !validDate(date)) {
+        puts("Invalid date."); return;
+    }
+    int i = findDate(a, n, date);
+    if (i == -1) puts("Date not found.");
+    else printWeather(a[i]);
 }
