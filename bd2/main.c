@@ -106,6 +106,12 @@ void printWeather(Weather w) {
 }
 
 void showAll(Weather a[], int n) {
+    int coldest = 0;
     if (n == 0) { puts("No records."); return; }
-    for (int i = 0; i < n; i++) printWeather(a[i]);
+    puts("Date | Celsius | Fahrenheit | Wind | Category | Advice | Note");
+    for (int i = 0; i < n; i++) {
+        printWeather(a[i]);
+        if (a[i].temp < a[coldest].temp) coldest = i;
+    }
+    printf("Coldest: %s (%.2f C)\n", a[coldest].date, a[coldest].temp);
 }
