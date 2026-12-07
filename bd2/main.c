@@ -20,6 +20,8 @@ void showAll(Weather a[], int n);
 int findDate(Weather a[], int n, char date[]);
 void searchWeather(Weather a[], int n);
 void sortWeather(Weather a[], int n);
+float monthlySum(Weather a[], int n, char month[], int *count);
+void monthlyReport(Weather a[], int n);
 
 int main(void) {
     Weather a[MAX];
@@ -27,8 +29,8 @@ int main(void) {
     float x;
     do {
         printf("\n--- WEATHER DIARY ---\n");
-        printf("1. Add record\n2. Show records\n3. Search by date\n4. Sort by temperature\n0. Exit\n");
-        x = readNumber("Choice: ", 0, 4);
+        printf("1. Add record\n2. Show records\n3. Search by date\n4. Sort by temperature\n5. Monthly average\n0. Exit\n");
+        x = readNumber("Choice: ", 0, 5);
         if (x == -999) choice = 0;
         else if (x != (int)x) choice = -1;
         else choice = (int)x;
@@ -37,6 +39,7 @@ int main(void) {
             case 2: showAll(a, n); break;
             case 3: searchWeather(a, n); break;
             case 4: sortWeather(a, n); showAll(a, n); break;
+            case 5: monthlyReport(a, n); break;
             case 0: puts("Goodbye!"); break;
             default: puts("Invalid choice.");
         }
@@ -149,4 +152,28 @@ void sortWeather(Weather a[], int n) {
             }
         }
     }
+}
+
+float monthlySum(Weather a[], int n, char month[], int *count) {
+    if (n == 0) return 0;
+    if (strncmp(a[n-1].date, month, 7) == 0) {
+        (*count)++;
+        return a[n-1].temp + monthlySum(a, n-1, month, count);
+    }
+    return monthlySum(a, n-1, month, count);
+}
+
+void monthlyReport(Weather a[], int n) {
+    char month[100], date[11];
+    int count = 0;
+    printf("Month (YYYY-MM): ");
+    if (readLine(month, sizeof(month)) != 1 || strlen(month) != 7) {
+        puts("Invalid month."); return;
+    }
+    strcpy(date, month);
+    strcat(date, "-01");
+    if (!validDate(date)) { puts("Invalid month."); return; }
+    float sum = monthlySum(a, n, month, &count);
+    if (count == 0) puts("No records for this month.");
+    else printf("%s: %d record(s), average %.2f C\n", month, count, sum/count);
 }
