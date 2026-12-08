@@ -22,6 +22,7 @@ void searchWeather(Weather a[], int n);
 void sortWeather(Weather a[], int n);
 float monthlySum(Weather a[], int n, char month[], int *count);
 void monthlyReport(Weather a[], int n);
+int saveWeather(Weather a[], int n);
 
 int main(void) {
     Weather a[MAX];
@@ -29,7 +30,7 @@ int main(void) {
     float x;
     do {
         printf("\n--- WEATHER DIARY ---\n");
-        printf("1. Add record\n2. Show records\n3. Search by date\n4. Sort by temperature\n5. Monthly average\n0. Exit\n");
+        printf("1. Add record\n2. Show records\n3. Search by date\n4. Sort by temperature\n5. Monthly average\n0. Save and exit\n");
         x = readNumber("Choice: ", 0, 5);
         if (x == -999) choice = 0;
         else if (x != (int)x) choice = -1;
@@ -40,7 +41,7 @@ int main(void) {
             case 3: searchWeather(a, n); break;
             case 4: sortWeather(a, n); showAll(a, n); break;
             case 5: monthlyReport(a, n); break;
-            case 0: puts("Goodbye!"); break;
+            case 0: if (!saveWeather(a, n)) return 1; break;
             default: puts("Invalid choice.");
         }
     } while (choice != 0);
@@ -176,4 +177,17 @@ void monthlyReport(Weather a[], int n) {
     float sum = monthlySum(a, n, month, &count);
     if (count == 0) puts("No records for this month.");
     else printf("%s: %d record(s), average %.2f C\n", month, count, sum/count);
+}
+
+int saveWeather(Weather a[], int n) {
+    FILE *f = fopen(FILE_NAME, "w");
+    if (f == NULL) { puts("Cannot save data."); return 0; }
+    for (int i = 0; i < n; i++) {
+        if (fprintf(f, "%s|%.9g|%.9g|%s\n", a[i].date, a[i].temp, a[i].wind, a[i].note) < 0) {
+            fclose(f); puts("Cannot save data."); return 0;
+        }
+    }
+    if (fclose(f) != 0) { puts("Cannot save data."); return 0; }
+    puts("Saved. Goodbye!");
+    return 1;
 }
