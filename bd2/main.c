@@ -80,7 +80,16 @@ float readNumber(char prompt[], float min, float max) {
 }
 
 int validDate(char date[]) {
-    return strlen(date) == 10 && date[4] == '-' && date[7] == '-';
+    int y, m, d;
+    int days[] = {31,28,31,30,31,30,31,31,30,31,30,31};
+    if (strlen(date) != 10 || date[4] != '-' || date[7] != '-') return 0;
+    for (int i = 0; i < 10; i++) {
+        if (i != 4 && i != 7 && (date[i] < '0' || date[i] > '9')) return 0;
+    }
+    sscanf(date, "%d-%d-%d", &y, &m, &d);
+    if (y < 1 || m < 1 || m > 12) return 0;
+    if (y % 400 == 0 || (y % 4 == 0 && y % 100 != 0)) days[1] = 29;
+    return d >= 1 && d <= days[m-1];
 }
 
 void addWeather(Weather a[], int *n) {
