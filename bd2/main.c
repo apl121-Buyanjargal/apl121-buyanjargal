@@ -23,11 +23,14 @@ void sortWeather(Weather a[], int n);
 float monthlySum(Weather a[], int n, char month[], int *count);
 void monthlyReport(Weather a[], int n);
 int saveWeather(Weather a[], int n);
+int loadWeather(Weather a[]);
 
 int main(void) {
     Weather a[MAX];
-    int n = 0, choice;
+    int n = loadWeather(a), choice;
     float x;
+    if (n < 0) return 1;
+    printf("Loaded %d record(s).\n", n);
     do {
         printf("\n--- WEATHER DIARY ---\n");
         printf("1. Add record\n2. Show records\n3. Search by date\n4. Sort by temperature\n5. Monthly average\n0. Save and exit\n");
@@ -190,4 +193,32 @@ int saveWeather(Weather a[], int n) {
     if (fclose(f) != 0) { puts("Cannot save data."); return 0; }
     puts("Saved. Goodbye!");
     return 1;
+}
+
+int loadWeather(Weather a[]) {
+    FILE *f = fopen(FILE_NAME, "r");
+    int n = 0, r;
+    char line[200], extra;
+    Weather w;
+    if (f == NULL) {
+        f = fopen(FILE_NAME, "a");
+        if (f == NULL) { puts("Cannot open data file."); return -1; }
+        fclose(f);
+        f = fopen(FILE_NAME, "r");
+        if (f == NULL) return -1;
+    }
+    while ((r = fscanf(f, "%199[^\n]", line)) == 1) {
+        int end = fgetc(f);
+        line[strcspn(line, "\r")] = '\0';
+        if (n == MAX || (end != '\n' && end != EOF) ||
+            sscanf(line, "%10[^|]|%f|%f|%99[^|\r\n]%c", w.date, &w.temp, &w.wind, w.note, &extra) != 4 ||
+            !validDate(w.date) || !(w.temp >= -60 && w.temp <= 50) ||
+            !(w.wind >= 0 && w.wind <= 100) || findDate(a, n, w.date) != -1) {
+            fclose(f); puts("Invalid data file."); return -1;
+        }
+        a[n++] = w;
+    }
+    if (ferror(f) || r != EOF) { fclose(f); puts("Invalid data file."); return -1; }
+    fclose(f);
+    return n;
 }
