@@ -1,0 +1,190 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="bd2 flowgorithm design"/>
+        <attribute name="authors" value="Dell"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-12-08 04:47:27 PM"/>
+        <attribute name="created" value="RGVsbDtERVNLVE9QLU5PRkoxSzg7MjAyNi0xMi0wODswMzozMzoyNyBQTTsyNzMy"/>
+        <attribute name="edited" value="RGVsbDtERVNLVE9QLU5PRkoxSzg7MjAyNi0xMi0wODswNDo0NzoyNyBQTTs0OzI4NDk="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="choice, n, i, found, count" type="Integer" array="False" size=""/>
+            <declare name="month" type="String" array="False" size=""/>
+            <declare name="total" type="Real" array="False" size=""/>
+            <declare name="searchDate" type="String" array="False" size=""/>
+            <declare name="temp" type="Real" array="True" size="366"/>
+            <declare name="dates" type="String" array="True" size="366"/>
+            <declare name="wind" type="Real" array="True" size="366"/>
+            <declare name="notes" type="String" array="True" size="366"/>
+            <assign variable="n" expression="0"/>
+            <assign variable="choice" expression="-1"/>
+            <while expression="choice!=0">
+                <output expression="&quot;--- WEATHER DIARY ---&quot;" newline="True"/>
+                <output expression="&quot;1. Add record&quot;" newline="True"/>
+                <output expression="&quot;2. Show records&quot;" newline="True"/>
+                <output expression="&quot;3. Search by date&quot;" newline="True"/>
+                <output expression="&quot;4. Sort by temperature&quot;" newline="True"/>
+                <output expression="&quot;5. Monthly average&quot;" newline="True"/>
+                <output expression="&quot;0. Save and exit&quot;" newline="True"/>
+                <output expression="&quot;Choice: &quot;" newline="True"/>
+                <input variable="choice"/>
+                <if expression="choice == 1">
+                    <then>
+                        <if expression="n &lt; 366">
+                            <then>
+                                <output expression="&quot;Date (YYYY-MM-DD): &quot;" newline="True"/>
+                                <input variable="dates[n]"/>
+                                <output expression="&quot;Temperature (C): &quot;" newline="True"/>
+                                <input variable="temp[n]"/>
+                                <output expression="&quot;Wind (m/s): &quot;" newline="True"/>
+                                <input variable="wind[n]"/>
+                                <output expression="&quot;Note: &quot;" newline="True"/>
+                                <input variable="notes[n]"/>
+                                <assign variable="n" expression="n+1"/>
+                                <output expression="&quot;Record added.&quot;" newline="True"/>
+                            </then>
+                            <else>
+                                <output expression="&quot;Diary is full.&quot;" newline="True"/>
+                            </else>
+                        </if>
+                    </then>
+                    <else>
+                        <if expression="choice == 2">
+                            <then>
+                                <if expression="n == 0">
+                                    <then>
+                                        <output expression="&quot;No records.&quot;" newline="True"/>
+                                    </then>
+                                    <else>
+                                        <output expression="&quot;Date | Celsius | Fahrenheit | Wind | Note&quot;" newline="True"/>
+                                        <for variable="i" start="0" end="n-1" direction="inc" step="1">
+                                            <output expression="dates[i] &amp; &quot; | &quot; &amp; temp[i] &amp; &quot; C | &quot; &amp; (temp[i] * 9 / 5 + 32) &amp; &quot; F | &quot; &amp; wind[i] &amp; &quot; m/s | &quot; &amp; notes[i]" newline="True"/>
+                                        </for>
+                                    </else>
+                                </if>
+                            </then>
+                            <else>
+                                <if expression="choice == 3">
+                                    <then>
+                                        <output expression="&quot;Search date (YYYY-MM-DD): &quot;" newline="True"/>
+                                        <input variable="searchDate"/>
+                                        <assign variable="found" expression="-1"/>
+                                        <for variable="i" start="0" end="n-1" direction="inc" step="1">
+                                            <if expression="dates[i] == searchDate">
+                                                <then>
+                                                    <assign variable="found" expression="i"/>
+                                                </then>
+                                                <else/>
+                                            </if>
+                                        </for>
+                                        <if expression="found == -1">
+                                            <then>
+                                                <output expression="&quot;Date not found.&quot;" newline="True"/>
+                                            </then>
+                                            <else>
+                                                <output expression="dates[found] &amp; &quot; | &quot; &amp; temp[found] &amp; &quot; C | &quot; &amp; (temp[found] * 9 / 5 + 32) &amp; &quot; F | &quot; &amp; wind[found] &amp; &quot; m/s | &quot; &amp; notes[found]" newline="True"/>
+                                            </else>
+                                        </if>
+                                    </then>
+                                    <else>
+                                        <if expression="choice == 4">
+                                            <then>
+                                                <call expression="SortWeather(temp, dates, wind, notes, n)"/>
+                                                <if expression="n == 0">
+                                                    <then>
+                                                        <output expression="&quot;No records.&quot;" newline="True"/>
+                                                    </then>
+                                                    <else>
+                                                        <output expression="&quot;Sorted records (coldest first):&quot;" newline="True"/>
+                                                        <for variable="i" start="0" end="n-1" direction="inc" step="1">
+                                                            <output expression="dates[i] &amp; &quot; | &quot; &amp; temp[i] &amp; &quot; C | &quot; &amp; (temp[i] * 9 / 5 + 32) &amp; &quot; F | &quot; &amp; wind[i] &amp; &quot; m/s | &quot; &amp; notes[i]" newline="True"/>
+                                                        </for>
+                                                    </else>
+                                                </if>
+                                            </then>
+                                            <else>
+                                                <if expression="choice == 5">
+                                                    <then>
+                                                        <output expression="&quot;Month (YYYY-MM): &quot;" newline="True"/>
+                                                        <input variable="month"/>
+                                                        <assign variable="total" expression="0"/>
+                                                        <assign variable="count" expression="0"/>
+                                                        <for variable="i" start="0" end="n-1" direction="inc" step="1">
+                                                            <if expression="Char(dates[i], 0) &amp; Char(dates[i], 1) &amp; Char(dates[i], 2) &amp; Char(dates[i], 3) &amp; Char(dates[i], 4) &amp; Char(dates[i], 5) &amp; Char(dates[i], 6) == month">
+                                                                <then>
+                                                                    <assign variable="total" expression="total + temp[i]"/>
+                                                                    <assign variable="count" expression="count + 1"/>
+                                                                </then>
+                                                                <else/>
+                                                            </if>
+                                                        </for>
+                                                        <if expression="count == 0">
+                                                            <then>
+                                                                <output expression="&quot;No records for this month.&quot;" newline="True"/>
+                                                            </then>
+                                                            <else>
+                                                                <output expression="month &amp; &quot; | Average: &quot; &amp; (total / count) &amp; &quot; C&quot;" newline="True"/>
+                                                            </else>
+                                                        </if>
+                                                    </then>
+                                                    <else>
+                                                        <if expression="choice == 0">
+                                                            <then>
+                                                                <output expression="&quot;Goodbye!&quot;" newline="True"/>
+                                                            </then>
+                                                            <else>
+                                                                <output expression="&quot;Invalid choice. Try again.&quot;" newline="True"/>
+                                                            </else>
+                                                        </if>
+                                                    </else>
+                                                </if>
+                                            </else>
+                                        </if>
+                                    </else>
+                                </if>
+                            </else>
+                        </if>
+                    </else>
+                </if>
+            </while>
+        </body>
+    </function>
+    <function name="SortWeather" type="None" variable="">
+        <parameters>
+            <parameter name="temp" type="Real" array="True"/>
+            <parameter name="dates" type="String" array="True"/>
+            <parameter name="wind" type="Real" array="True"/>
+            <parameter name="notes" type="String" array="True"/>
+            <parameter name="n" type="Integer" array="False"/>
+        </parameters>
+        <body>
+            <declare name="i, j" type="Integer" array="False" size=""/>
+            <declare name="tempSwap, windSwap" type="Real" array="False" size=""/>
+            <declare name="dateSwap, noteSwap" type="String" array="False" size=""/>
+            <for variable="i" start="0" end="n-2" direction="inc" step="1">
+                <for variable="j" start="0" end="n-i-2" direction="inc" step="1">
+                    <if expression="temp[j] &gt; temp[j + 1]">
+                        <then>
+                            <assign variable="tempSwap" expression="temp[j]"/>
+                            <assign variable="temp[j]" expression="temp[j + 1]"/>
+                            <assign variable="temp[j + 1]" expression="tempSwap"/>
+                            <assign variable="dateSwap" expression="dates[j]"/>
+                            <assign variable="dates[j]" expression="dates[j + 1]"/>
+                            <assign variable="dates[j + 1]" expression="dateSwap"/>
+                            <assign variable="windSwap" expression="wind[j]"/>
+                            <assign variable="wind[j]" expression="wind[j + 1]"/>
+                            <assign variable="wind[j + 1]" expression="windSwap"/>
+                            <assign variable="noteSwap" expression="notes[j]"/>
+                            <assign variable="notes[j]" expression="notes[j + 1]"/>
+                            <assign variable="notes[j + 1]" expression="noteSwap"/>
+                        </then>
+                        <else/>
+                    </if>
+                </for>
+            </for>
+        </body>
+    </function>
+</flowgorithm>
