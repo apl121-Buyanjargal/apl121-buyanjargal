@@ -14,16 +14,16 @@ typedef struct {
 int readLine(char s[], int size);
 float readNumber(char prompt[], float min, float max);
 int validDate(char date[]);
+int findDate(Weather a[], int n, char date[]);
 void addWeather(Weather a[], int *n);
 void printWeather(Weather w);
 void showAll(Weather a[], int n);
-int findDate(Weather a[], int n, char date[]);
 void searchWeather(Weather a[], int n);
 void sortWeather(Weather a[], int n);
 float monthlySum(Weather a[], int n, char month[], int *count);
 void monthlyReport(Weather a[], int n);
-int saveWeather(Weather a[], int n);
 int loadWeather(Weather a[]);
+int saveWeather(Weather a[], int n);
 
 int main(void) {
     Weather a[MAX];
@@ -33,7 +33,8 @@ int main(void) {
     printf("Loaded %d record(s).\n", n);
     do {
         printf("\n--- WEATHER DIARY ---\n");
-        printf("1. Add record\n2. Show records\n3. Search by date\n4. Sort by temperature\n5. Monthly average\n0. Save and exit\n");
+        printf("1. Add record\n2. Show records\n3. Search by date\n");
+        printf("4. Sort by temperature\n5. Monthly average\n0. Save and exit\n");
         x = readNumber("Choice: ", 0, 5);
         if (x == -999) choice = 0;
         else if (x != (int)x) choice = -1;
@@ -45,12 +46,13 @@ int main(void) {
             case 4: sortWeather(a, n); showAll(a, n); break;
             case 5: monthlyReport(a, n); break;
             case 0: if (!saveWeather(a, n)) return 1; break;
-            default: puts("Invalid choice.");
+            default: printf("Invalid choice.\n");
         }
     } while (choice != 0);
     return 0;
 }
 
+// Read a line, even if it contains spaces.
 int readLine(char s[], int size) {
     int c;
     if (fgets(s, size, stdin) == NULL) return 0;
@@ -92,6 +94,13 @@ int validDate(char date[]) {
     return d >= 1 && d <= days[m-1];
 }
 
+int findDate(Weather a[], int n, char date[]) {
+    for (int i = 0; i < n; i++) {
+        if (strcmp(a[i].date, date) == 0) return i;
+    }
+    return -1;
+}
+
 void addWeather(Weather a[], int *n) {
     Weather w;
     char date[100];
@@ -100,6 +109,7 @@ void addWeather(Weather a[], int *n) {
     printf("Date (YYYY-MM-DD): ");
     r = readLine(date, sizeof(date));
     if (r != 1 || !validDate(date)) { puts("Invalid date."); return; }
+    if (findDate(a, *n, date) != -1) { puts("Date already exists."); return; }
     strcpy(w.date, date);
     w.temp = readNumber("Temperature (C): ", -60, 50);
     if (w.temp == -999) return;
@@ -137,13 +147,6 @@ void showAll(Weather a[], int n) {
     printf("Coldest: %s (%.2f C)\n", a[coldest].date, a[coldest].temp);
 }
 
-int findDate(Weather a[], int n, char date[]) {
-    for (int i = 0; i < n; i++) {
-        if (strcmp(a[i].date, date) == 0) return i;
-    }
-    return -1;
-}
-
 void searchWeather(Weather a[], int n) {
     char date[100];
     printf("Search date: ");
@@ -155,6 +158,7 @@ void searchWeather(Weather a[], int n) {
     else printWeather(a[i]);
 }
 
+// Bubble sort
 void sortWeather(Weather a[], int n) {
     for (int i = 0; i < n-1; i++) {
         for (int j = 0; j < n-i-1; j++) {
@@ -167,6 +171,7 @@ void sortWeather(Weather a[], int n) {
     }
 }
 
+// Recursive sum for the selected month
 float monthlySum(Weather a[], int n, char month[], int *count) {
     if (n == 0) return 0;
     if (strncmp(a[n-1].date, month, 7) == 0) {
@@ -189,19 +194,6 @@ void monthlyReport(Weather a[], int n) {
     float sum = monthlySum(a, n, month, &count);
     if (count == 0) puts("No records for this month.");
     else printf("%s: %d record(s), average %.2f C\n", month, count, sum/count);
-}
-
-int saveWeather(Weather a[], int n) {
-    FILE *f = fopen(FILE_NAME, "w");
-    if (f == NULL) { puts("Cannot save data."); return 0; }
-    for (int i = 0; i < n; i++) {
-        if (fprintf(f, "%s|%.9g|%.9g|%s\n", a[i].date, a[i].temp, a[i].wind, a[i].note) < 0) {
-            fclose(f); puts("Cannot save data."); return 0;
-        }
-    }
-    if (fclose(f) != 0) { puts("Cannot save data."); return 0; }
-    puts("Saved. Goodbye!");
-    return 1;
 }
 
 int loadWeather(Weather a[]) {
@@ -230,4 +222,17 @@ int loadWeather(Weather a[]) {
     if (ferror(f) || r != EOF) { fclose(f); puts("Invalid data file."); return -1; }
     fclose(f);
     return n;
+}
+
+int saveWeather(Weather a[], int n) {
+    FILE *f = fopen(FILE_NAME, "w");
+    if (f == NULL) { puts("Cannot save data."); return 0; }
+    for (int i = 0; i < n; i++) {
+        if (fprintf(f, "%s|%.9g|%.9g|%s\n", a[i].date, a[i].temp, a[i].wind, a[i].note) < 0) {
+            fclose(f); puts("Cannot save data."); return 0;
+        }
+    }
+    if (fclose(f) != 0) { puts("Cannot save data."); return 0; }
+    puts("Saved. Goodbye!");
+    return 1;
 }
