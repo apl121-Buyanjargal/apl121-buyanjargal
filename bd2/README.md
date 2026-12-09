@@ -69,11 +69,11 @@ Flowgorithm дээр үндсэн цэс, бүртгэл нэмэх, мэдээ�
 
 ### Үндсэн цэс
 
-![Main](design.png)
+![Main](design%20-%20Main.png)
 
 ### Bubble Sort алгоритм
 
-![SortWeather](design_sort.png)
+![SortWeather](design%20-%20SortWeather.png)
 
 Flowgorithm дээр struct-ийн оронд энгийн массив ашигласан. Сарын дундаж температурыг давталтаар дүрсэлсэн бол C кодод рекурсив функц ашигласан. Файл хадгалах болон унших үйлдлийг C кодод хэрэгжүүлсэн.
 
